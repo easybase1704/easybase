@@ -18,6 +18,20 @@
   ],
   "articles": [
     {
+      "oid": 12,
+      "title": "网口快不快，线说了算",
+      "classId": 2,
+      "description": "设备换了 2.5G 网口，交换机也换了，实测还是千兆。链路是终端、跳线、面板、线缆、配线架、交换机一段段接起来的，任何一段只支持千兆，整条链路就会回落。",
+      "date": "2026-11-24",
+      "hits": 0,
+      "img": "/images/news/news-12-thumb.webp",
+      "isHot": true,
+      "body": "<p>设备换了 2.5G 网口，交换机也换了 2.5G，实际一测还是千兆。查了半天，问题出在那盘用了六年的网线上。</p><p>网络这件事有个特点：链路上任何一环降级，整条链路就跟着降级，而且它不会报错，只会安静地跑在你以为更快的那一档之外。</p><h3>2.5G 和千兆，差的不只是一个数字</h3><p>千兆跑满大约 110MB/s，2.5G 大约 280MB/s。对边缘设备来说，这个差别在几种场合是能感觉到的：多路视频回传、视觉检测的图片批量上传、产线的日志集中落盘。</p><p>但 2.5G 不是把网卡换掉就完事。它是一段一段接起来的：终端网卡、跳线、信息面板、水平线缆、配线架、交换机端口。任何一段只支持千兆，整条链路就回落到千兆——而且协商过程是自动的，没人会提示你\"这里降级了\"。</p><p style=\"text-align:center\"><img src=\"/images/news/news-12-body-01.webp\" alt=\"网线水晶头（RJ45）特写\"/></p><h3>线材这件事，够用和稳当是两回事</h3><p>2.5G 在标准上可以跑在超五类线上，百米之内通常没问题。但这是\"能跑\"，不是\"跑得稳\"。</p><p>现场的环境比实验室复杂：线被捆在桥架里和电源线一起走、水晶头是临时压的、拐弯半径小于规范、接头氧化。这些都不会让链路直接断，只会让它偶尔掉包，然后重协商回千兆。</p><p>六类线余量更大，屏蔽层和线径也更适合长距离。差价不大，装完再换才是大钱。</p><h3>光纤和铜缆，选的是距离和场景</h3><p>同一栋楼里、几十米以内的，铜缆够了，还省了光模块的钱。跨楼、跨厂区、有强电干扰的路径，光纤更合适。</p><p>需要注意的是：光纤两端的光模块要匹配，单模多模不能混；而且光纤不导电，这在防雷上反而是个优势。</p><p><strong>线不达标，网口再快也白搭</strong></p><p style=\"text-align:center\"><img src=\"/images/news/news-12-body-02.webp\" alt=\"光纤跳线特写\"/></p><p>原基科技的 E85 是一台全铝合金机箱、嵌入式风扇散热的边缘计算准系统，银色，220×180×75 毫米，19V 65W 供电。处理器是英特尔 12 代 Alderlake-U，2 条 SO-DIMM DDR4 最高 32GB、3200MHz。</p><p>网络是它的重点：2 个 2.5G 网口，芯片是英特尔 I225V。两个高速口在边缘场景下有两种常见用法——一个上联到交换机，一个直连相机或采集设备，省掉中间那台交换机；或者两个口做链路冗余。</p><p>另外给 2 个 USB3.0、HDMI2.0 加 DP1.4 双显、1 个 M.2 2280 固态位和 1 个 M.2 2230 无线位，支持网络唤醒、上电自启和看门狗，工作温度 0~40℃。软件侧支持 Windows 10 与 Linux，并支持英特尔 OpenVINO 开发套件。</p><p>需要说明的是它是准系统，内存和硬盘按项目另配。</p><p style=\"text-align:center\"><img src=\"/images/news/news-12-body-03.webp\" alt=\"E85 边缘计算设备\"/></p><h3>网口快不快，线说了算</h3><p>换设备的时候，最容易漏掉的是那些\"已经在那儿\"的东西：线、面板、跳线、配线架。它们不在报价单上，也不在验收清单里，但整条链路的速度，是由最慢的那一段决定的。</p>",
+      "titleEn": "2.5G Ports, 1G Throughput: The Cable Decides the Link Speed",
+      "descriptionEn": "Replacing the NIC and the switch still measured 1 Gbps. A link is only as fast as its slowest segment, from patch cord to faceplate to horizontal cabling.",
+      "bodyEn": "<p>An edge device was upgraded to 2.5G ports, the switch was replaced with a 2.5G model, and a speed test still reported 1 Gbps. The cause was a six-year-old cable.</p><p>A link is built segment by segment: the NIC, the patch cord, the faceplate, the horizontal cable, the patch panel and the switch port. If any segment only supports 1G, the whole link negotiates down — and nobody tells you.</p><p>Category 5e can carry 2.5G over short runs, but \"works\" is not the same as \"stays stable\". Cables bundled with power lines, hand-crimped connectors and tight bends cause occasional retransmission and renegotiation. Category 6 leaves more headroom, and the price gap is small compared with re-cabling later.</p><p>The E85 edge computing barebone provides dual 2.5G ports based on the Intel I225V, Intel 12th Gen Alderlake-U processors, up to 32GB of DDR4, HDMI 2.0 plus DP 1.4 dual display, and support for Wake-on-LAN, power-on restart and watchdog. It is a barebone: memory and storage are configured per project.</p>"
+    },
+    {
       "oid": 11,
       "title": "云终端教室方案：长沙教装展上的教室换代",
       "classId": 2,
