@@ -4,6 +4,7 @@
   "description": "原基科技官方网站",
   "scripts": {
     "build": "eleventy",
+    "build:pages": "eleventy --output=_site-user",
     "serve": "eleventy --serve"
   },
   "dependencies": {
