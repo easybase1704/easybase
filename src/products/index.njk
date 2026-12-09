@@ -19,21 +19,38 @@ eleventyComputed:
   <div class="page-hero__overlay">
     <div class="container">
       <h1 class="page-hero__title">{{ t.products }}</h1>
-      <p class="page-hero__subtitle">{% if langCode == 'zh' %}7大产品线 · 70+ 款产品 · 覆盖全场景计算需求{% else %}7 Product Lines · 70+ Models · Full-Spectrum Computing{% endif %}</p>
+      <p class="page-hero__subtitle">{% if langCode == 'zh' %}7大产品线 · 72 款产品 · 覆盖全场景计算需求{% else %}7 Product Lines · 72 Models · Full-Spectrum Computing{% endif %}</p>
     </div>
   </div>
 </div>
 
-<section class="section">
-
+<section class="section product-list-section">
   <div class="container">
+    <!-- 顶部实时搜索与快捷筛选栏 -->
+    <div class="product-toolbar">
+      <div class="product-search">
+        <input type="search" id="productSearchInput" class="product-search__input"
+               placeholder="{% if langCode == 'en' %}Search model, CPU or specs (e.g. BV220, Zhaoxin)...{% else %}搜索型号、平台或规格关键词（如 BV220、兆芯、飞腾、无风扇、GPU）...{% endif %}"
+               autocomplete="off">
+        <span class="product-search__count" id="productMatchCount">共 {{ products.products | length }} 款</span>
+      </div>
+      <div class="product-filters" id="productFilters">
+        <button type="button" class="filter-chip active" data-filter="all">{% if langCode == 'en' %}All{% else %}全部{% endif %}</button>
+        <button type="button" class="filter-chip" data-filter="domestic">{% if langCode == 'en' %}Domestic Platform{% else %}国产平台{% endif %}</button>
+        <button type="button" class="filter-chip" data-filter="x86">{% if langCode == 'en' %}X86 Platform{% else %}X86 平台{% endif %}</button>
+        {% for cat in products.categories %}
+        <button type="button" class="filter-chip" data-filter="cat-{{ cat.id }}">{{ cat.nameEn if langCode == 'en' else cat.name }}</button>
+        {% endfor %}
+      </div>
+    </div>
+
     <div class="product-layout">
       <!-- Sidebar -->
       <aside class="product-sidebar">
         <h4 class="sidebar-title">{{ t.allProducts }}</h4>
         {% for cat in products.categories %}
         <div class="sidebar-cat">
-          <button class="sidebar-cat__title" onclick="toggleSub(this)">
+          <button type="button" class="sidebar-cat__title" onclick="toggleSub(this)">
             {{ cat.nameEn if langCode == 'en' else cat.name }}
             <span class="sidebar-cat__count">{{ cat.sub | length }}</span>
           </button>
@@ -51,16 +68,26 @@ eleventyComputed:
       </aside>
 
       <!-- Main content -->
-      <div class="product-main">
+      <div class="product-main" id="productMain">
+        <div id="productEmptyState" class="product-empty" style="display:none">
+          <p>{% if langCode == 'en' %}No matching products found.{% else %}未找到匹配的产品型号或参数{% endif %}</p>
+          <button type="button" class="btn btn--outline" onclick="resetProductFilter()">{% if langCode == 'en' %}Reset Filter{% else %}重置筛选条件{% endif %}</button>
+        </div>
+
         {% for cat in products.categories %}
-        <div id="cat-{{ cat.id }}" class="product-cat-section">
+        <div id="cat-{{ cat.id }}" class="product-cat-section" data-cat-id="cat-{{ cat.id }}">
         {% for sub in cat.sub %}
-        <div class="product-group" id="sub-{{ sub.id }}">
-          <h3 class="product-group__title">{{ cat.nameEn if langCode == 'en' else cat.name }} — {{ sub.nameEn if langCode == 'en' else sub.name }} <span class="tag">{{ products.products | getProductsByCategory(sub.id) | length }} {% if langCode == 'zh' %}款产品{% else %}models{% endif %}</span></h3>
+        <div class="product-group" id="sub-{{ sub.id }}" data-sub-name="{{ sub.name }}">
+          <h2 class="product-group__title">{{ cat.nameEn if langCode == 'en' else cat.name }} — {{ sub.nameEn if langCode == 'en' else sub.name }} <span class="tag">{{ products.products | getProductsByCategory(sub.id) | length }} {% if langCode == 'zh' %}款产品{% else %}models{% endif %}</span></h2>
           <div class="grid grid--3">
             {% for p in products.products %}
             {% if p.classId == sub.id %}
-            <a href="{{ site.basePath }}/{{ lang.prefix }}products/{{ p.name | productSlug }}/" class="card product-card" id="{{ p.name }}">
+            <a href="{{ site.basePath }}/{{ lang.prefix }}products/{{ p.name | productSlug }}/"
+               class="card product-card"
+               id="{{ p.name }}"
+               data-cat="cat-{{ cat.id }}"
+               data-platform="{% if '国产' in sub.name %}domestic{% elif 'X86' in sub.name or '酷睿' in sub.name or '低功耗' in sub.name %}x86{% else %}other{% endif %}"
+               data-search="{{ (p.name + ' ' + (p.duibi or '') + ' ' + (p.cpu or '') + ' ' + (p.jiekou or '') + ' ' + cat.name + ' ' + sub.name) | lower }}">
               <div class="card__image">
                 <img src="{{ site.basePath }}/images/products/{{ p.name | lower | replace('/', '-') }}-01.webp"
                      alt="{{ p.name }}"
@@ -85,6 +112,94 @@ eleventyComputed:
 </section>
 
 <style>
+.product-list-section {
+  padding-top: 28px;
+}
+
+/* 顶部搜索与筛选栏 */
+.product-toolbar {
+  background: var(--color-bg-alt);
+  border: 1px solid var(--color-border-light);
+  border-radius: var(--radius-md);
+  padding: 16px 20px;
+  margin-bottom: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.product-search {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.product-search__input {
+  flex: 1;
+  height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: #FFFFFF;
+  font-size: 14px;
+  color: var(--color-text);
+  outline: none;
+  transition: border-color var(--transition-fast);
+}
+
+.product-search__input:focus {
+  border-color: var(--color-primary);
+}
+
+.product-search__count {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+
+.product-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.filter-chip {
+  padding: 5px 12px;
+  font-size: 13px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border-light);
+  background: #FFFFFF;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.filter-chip:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.filter-chip.active {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: #FFFFFF;
+  font-weight: var(--font-semibold);
+}
+
+.product-empty {
+  text-align: center;
+  padding: 48px 20px;
+  background: var(--color-bg-alt);
+  border: 1px solid var(--color-border-light);
+  border-radius: var(--radius-md);
+  margin-bottom: 24px;
+}
+
+.product-empty p {
+  color: var(--color-text-secondary);
+  margin-bottom: 16px;
+}
+
 .product-layout {
   display: flex;
   gap: var(--space-2xl);
@@ -162,7 +277,7 @@ eleventyComputed:
 
 .product-main { flex: 1; min-width: 0; }
 
-.product-group { margin-bottom: var(--space-4xl); scroll-margin-top: calc(var(--nav-height) + var(--space-sm)); }
+.product-group { margin-bottom: var(--space-3xl); scroll-margin-top: calc(var(--nav-height) + var(--space-sm)); }
 
 .product-cat-section { scroll-margin-top: calc(var(--nav-height) + var(--space-sm)); }
 
@@ -178,6 +293,14 @@ eleventyComputed:
 /* Uniform card heights in product grid */
 .product-main .card {
   height: 100%;
+}
+
+.product-main .card:hover {
+  border-color: var(--color-primary);
+}
+
+.product-main .card__image {
+  background: var(--color-bg-subtle);
 }
 
 .product-main .card__body {
@@ -206,4 +329,65 @@ eleventyComputed:
 function toggleSub(btn) {
   btn.parentElement.classList.toggle('open');
 }
+
+(function() {
+  var searchInput = document.getElementById('productSearchInput');
+  var filterBtns = document.querySelectorAll('#productFilters .filter-chip');
+  var cards = document.querySelectorAll('#productMain .product-card');
+  var groups = document.querySelectorAll('#productMain .product-group');
+  var sections = document.querySelectorAll('#productMain .product-cat-section');
+  var countEl = document.getElementById('productMatchCount');
+  var emptyEl = document.getElementById('productEmptyState');
+  var currentFilter = 'all';
+
+  function applyFilter() {
+    var q = (searchInput ? searchInput.value : '').trim().toLowerCase();
+    var visibleTotal = 0;
+
+    cards.forEach(function(card) {
+      var matchFilter =
+        currentFilter === 'all' ||
+        (currentFilter === 'domestic' && card.dataset.platform === 'domestic') ||
+        (currentFilter === 'x86' && card.dataset.platform === 'x86') ||
+        card.dataset.cat === currentFilter;
+      var matchQuery = !q || (card.dataset.search || '').indexOf(q) !== -1;
+      var show = matchFilter && matchQuery;
+      card.style.display = show ? '' : 'none';
+      if (show) visibleTotal++;
+    });
+
+    groups.forEach(function(g) {
+      var anyVisible = g.querySelector('.product-card:not([style*="display: none"])');
+      g.style.display = anyVisible ? '' : 'none';
+    });
+
+    sections.forEach(function(s) {
+      var anyVisible = s.querySelector('.product-group:not([style*="display: none"])');
+      s.style.display = anyVisible ? '' : 'none';
+    });
+
+    if (countEl) countEl.textContent = '共 ' + visibleTotal + ' 款';
+    if (emptyEl) emptyEl.style.display = visibleTotal === 0 ? 'block' : 'none';
+  }
+
+  if (searchInput) {
+    searchInput.addEventListener('input', applyFilter);
+  }
+
+  filterBtns.forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      filterBtns.forEach(function(b) { b.classList.remove('active'); });
+      btn.classList.add('active');
+      currentFilter = btn.dataset.filter || 'all';
+      applyFilter();
+    });
+  });
+
+  window.resetProductFilter = function() {
+    if (searchInput) searchInput.value = '';
+    currentFilter = 'all';
+    filterBtns.forEach(function(b) { b.classList.toggle('active', b.dataset.filter === 'all'); });
+    applyFilter();
+  };
+})();
 </script>

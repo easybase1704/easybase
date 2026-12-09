@@ -1,7 +1,7 @@
 <div class="lang-bar">
   <div class="container lang-bar__inner">
-    {% if site.contact.phone %}<span class="lang-bar__phone">📞 {{ site.contact.phone }}</span>{% endif %}
-    <span class="lang-bar__phone">📞 总线：{{ site.contact.phoneBus }}</span>
+    {% if site.contact.phone %}<a href="tel:{{ site.contact.phone }}" class="lang-bar__phone">📞 {{ site.contact.phone }}</a>{% endif %}
+    <a href="tel:{{ site.contact.phoneBus }}" class="lang-bar__phone">📞 销售专线：{{ site.contact.phoneBus }}</a>
     <div class="lang-bar__switcher">
       {% for l in langs %}
         {% if l.code == langCode %}

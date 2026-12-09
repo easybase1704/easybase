@@ -16,59 +16,106 @@ eleventyComputed:
 {% set t = i18n[langCode] %}
 {% set cat = p.classId | getCategory %}
 {% set imgBase = site.basePath + '/images/products/' + p.name | lower | replace('/', '-') %}
+{% set siblings = products.products | getProductsByCategory(p.classId) %}
 
 <nav class="breadcrumb">
   <div class="container">
     <a href="{{ site.basePath }}/{{ p.langPrefix }}">{{ t.home }}</a><span>/</span>
     <a href="{{ site.basePath }}/{{ p.langPrefix }}products/">{{ t.products }}</a><span>/</span>
     {% if cat %}<a href="{{ site.basePath }}/{{ p.langPrefix }}products/#cat-{{ cat.parent.id }}">{{ cat.parent.nameEn if langCode == 'en' else cat.parent.name }}</a><span>/</span>{% endif %}
-    <span>{{ p.name }}</span>
+    <span class="breadcrumb__cur">{{ p.name }}</span>
   </div>
 </nav>
 
-<section class="section">
+<section class="pdp-section">
   <div class="container">
 
-    <!-- 标题行 -->
-    <div class="product-head">
-      <span class="tag">{{ (cat.parent.nameEn if langCode == 'en' else cat.parent.name) + ' · ' + (cat.sub.nameEn if langCode == 'en' else cat.sub.name) if cat else '' }}</span>
-      <h1 class="product-head__name">{{ p.name }}</h1>
-      {% if p.duibi %}<p class="product-head__brief">{% if langCode == 'en' and p.duibiEn %}{{ p.duibiEn }}{% else %}{{ p.duibi }}{% endif %}</p>{% endif %}
-    </div>
-
-    <!-- 上半区：左图 + 右亮点 -->
+    <!-- 首屏：左图 + 右核心信息与转化 -->
     <div class="product-top">
-      <!-- 图片 -->
       <div class="product-gallery" id="gallery">
-        <div class="product-gallery__main" id="galleryMain">
+        <div class="product-gallery__main" id="galleryMain" onclick="openLightbox()">
           <img src="{{ imgBase }}-01.webp" alt="{{ p.name }}" id="mainImg"
                onerror="this.parentElement.innerHTML='<div class=\'gallery-placeholder\'>📦</div>'">
+          <span class="gallery-zoom-hint">{% if langCode == 'en' %}Click to Zoom{% else %}点击查看大图{% endif %}</span>
         </div>
         <div class="product-gallery__thumbs">
           {% for i in [1, 2, 3, 4] %}
-          <button class="product-gallery__thumb{% if i === 1 %} active{% endif %}" data-idx="{{ i }}"
+          <button type="button" class="product-gallery__thumb{% if i === 1 %} active{% endif %}" data-idx="{{ i }}"
                   onclick="switchImage(this, {{ i }})">
-            <img src="{{ imgBase }}-0{{ i }}.webp" alt="{{ p.name }}"
+            <img src="{{ imgBase }}-0{{ i }}.webp" alt="{{ p.name }} - 0{{ i }}"
                  onerror="this.closest('button').style.display='none'" loading="lazy">
           </button>
           {% endfor %}
         </div>
       </div>
 
-      <!-- 亮点 + 基础参数 -->
       <div class="product-info">
+        {% if cat %}
+        <span class="pdp-tag">{{ (cat.parent.nameEn if langCode == 'en' else cat.parent.name) + ' · ' + (cat.sub.nameEn if langCode == 'en' else cat.sub.name) }}</span>
+        {% endif %}
+        <h1 class="product-head__name">{{ p.name }}</h1>
+        {% if p.duibi %}<p class="product-head__brief">{% if langCode == 'en' and p.duibiEn %}{{ p.duibiEn }}{% else %}{{ p.duibi }}{% endif %}</p>{% endif %}
+
+        <!-- 4格核心参数速览卡（自动读取现有字段） -->
+        {% if p.cpu or p.neicun or p.ssd or p.jiekou %}
+        <div class="pdp-kpi-grid">
+          {% if p.cpu %}
+          <div class="pdp-kpi-card">
+            <div class="pdp-kpi-card__k">{% if langCode == 'en' %}Processor{% else %}处理器平台{% endif %}</div>
+            <div class="pdp-kpi-card__v">{{ p.cpu }}</div>
+          </div>
+          {% endif %}
+          {% if p.neicun %}
+          <div class="pdp-kpi-card">
+            <div class="pdp-kpi-card__k">{% if langCode == 'en' %}Memory{% else %}内存支持{% endif %}</div>
+            <div class="pdp-kpi-card__v">{{ p.neicun }}</div>
+          </div>
+          {% endif %}
+          {% if p.ssd %}
+          <div class="pdp-kpi-card">
+            <div class="pdp-kpi-card__k">{% if langCode == 'en' %}Storage{% else %}存储扩展{% endif %}</div>
+            <div class="pdp-kpi-card__v">{{ p.ssd }}</div>
+          </div>
+          {% endif %}
+          {% if p.jiekou %}
+          <div class="pdp-kpi-card">
+            <div class="pdp-kpi-card__k">{% if langCode == 'en' %}I/O Ports{% else %}核心接口{% endif %}</div>
+            <div class="pdp-kpi-card__v">{{ p.jiekou }}</div>
+          </div>
+          {% endif %}
+        </div>
+        {% endif %}
+
+        <!-- 产品亮点 -->
         {% set lifekitContent = p.lifekitEn if langCode == 'en' and p.lifekitEn else p.lifekit %}
         {% if lifekitContent %}
         <div class="product-highlights">
           {{ lifekitContent | fixPaths(site.basePath) | safe }}
         </div>
         {% endif %}
+
+        <!-- 首屏 CTA 动作组 -->
+        <div class="pdp-cta">
+          <a href="{{ site.basePath }}/{{ p.langPrefix }}about/?model={{ p.name | urlencode }}#contact" class="btn btn--primary">
+            {% if langCode == 'en' %}Inquire {{ p.name }}{% else %}咨询 {{ p.name }} 报价与样机{% endif %}
+          </a>
+          <a href="tel:{{ site.contact.phoneBus }}" class="btn btn--outline">
+            {% if langCode == 'en' %}Call {{ site.contact.phoneBus }}{% else %}致电 {{ site.contact.phoneBus }}{% endif %}
+          </a>
+          <button type="button" class="btn btn--ghost" onclick="copyModel(this, '{{ p.name }}')">
+            {% if langCode == 'en' %}Copy Model{% else %}复制型号{% endif %}
+          </button>
+        </div>
+        <p class="pdp-cta__note">{% if langCode == 'en' %}Supports bulk procurement and BIOS / I/O / chassis OEM customization.{% else %}支持批量采购与 BIOS / 接口 / 外观 OEM 客制化服务{% endif %}</p>
       </div>
     </div>
 
-    <!-- 下半区：规格表 -->
+    <!-- 下半区：详细规格参数表 -->
     <div class="product-specs">
-      <h3 class="product-specs__title">{{ t.specs }}</h3>
+      <div class="product-specs__header">
+        <h2 class="product-specs__title">{{ t.specs }}</h2>
+        <button type="button" class="spec-tool-btn" onclick="window.print()">{% if langCode == 'en' %}Print Specs{% else %}打印规格页{% endif %}</button>
+      </div>
       <div>
         {% set specContent = p.yiwaibaoEn if langCode == 'en' and p.yiwaibaoEn else p.yiwaibao %}
         {% if specContent %}
@@ -76,65 +123,85 @@ eleventyComputed:
           {{ specContent | fixPaths(site.basePath) | safe }}
         </div>
         {% else %}
-        <table class="spec-fallback">
-          <tr><td>{% if langCode == 'zh' %}处理器{% else %}CPU{% endif %}</td><td>{{ p.cpu }}</td></tr>
-          <tr><td>{% if langCode == 'zh' %}内存{% else %}Memory{% endif %}</td><td>{{ p.neicun }}</td></tr>
-          <tr><td>{% if langCode == 'zh' %}存储{% else %}Storage{% endif %}</td><td>{{ p.ssd }}</td></tr>
-          <tr><td>{% if langCode == 'zh' %}接口{% else %}Ports{% endif %}</td><td>{{ p.jiekou }}</td></tr>
-        </table>
+        <div class="spec-wrapper">
+          <table class="spec-fallback">
+            <tr><td>{% if langCode == 'zh' %}处理器{% else %}CPU{% endif %}</td><td>{{ p.cpu }}</td></tr>
+            <tr><td>{% if langCode == 'zh' %}内存{% else %}Memory{% endif %}</td><td>{{ p.neicun }}</td></tr>
+            <tr><td>{% if langCode == 'zh' %}存储{% else %}Storage{% endif %}</td><td>{{ p.ssd }}</td></tr>
+            <tr><td>{% if langCode == 'zh' %}接口{% else %}Ports{% endif %}</td><td>{{ p.jiekou }}</td></tr>
+          </table>
+        </div>
         {% endif %}
       </div>
     </div>
 
-    <!-- 操作 -->
+    <!-- 同系列推荐 -->
+    {% if siblings.length > 1 %}
+    <div class="product-related">
+      <h2 class="product-related__title">{% if langCode == 'en' %}Related Products{% else %}同系列产品推荐{% endif %}</h2>
+      <div class="product-related__grid">
+        {% set relCount = 0 %}
+        {% for item in siblings %}
+          {% if item.name != p.name and relCount < 4 %}
+            {% set relCount = relCount + 1 %}
+            <a href="{{ site.basePath }}/{{ p.langPrefix }}products/{{ item.name | productSlug }}/" class="rel-card">
+              <div class="rel-card__img">
+                <img src="{{ site.basePath }}/images/products/{{ item.name | lower | replace('/', '-') }}-01.webp" alt="{{ item.name }}" loading="lazy"
+                     onerror="this.parentElement.innerHTML='<span style=\'color:var(--color-text-tertiary)\'>📦</span>'">
+              </div>
+              <div class="rel-card__name">{{ item.name }}</div>
+              <div class="rel-card__desc">{{ item.duibiEn if langCode == 'en' and item.duibiEn else (item.duibi or item.name) }}</div>
+            </a>
+          {% endif %}
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- 底部操作 -->
     <div class="product-actions">
-      <a href="{{ site.basePath }}/{{ p.langPrefix }}about/#contact" class="btn btn--primary">{{ t.consultPrice }}</a>
+      <a href="{{ site.basePath }}/{{ p.langPrefix }}about/?model={{ p.name | urlencode }}#contact" class="btn btn--primary">{{ t.consultPrice }}</a>
       <a href="{{ site.basePath }}/{{ p.langPrefix }}products/" class="btn btn--outline">{{ t.backToList }}</a>
     </div>
 
   </div>
 </section>
 
+<!-- 主图放大灯箱 -->
+<div class="pdp-lightbox" id="pdpLightbox" onclick="closeLightbox()">
+  <img id="lightboxImg" src="" alt="{{ p.name }}" />
+</div>
+
 <style>
-.product-head {
-  margin-bottom: var(--space-xl);
-}
-
-.product-head .tag {
-  display: inline-block;
-  margin-bottom: var(--space-xs);
-}
-
-.product-head__name {
-  font-size: var(--text-3xl);
-  font-weight: var(--font-bold);
+.breadcrumb__cur {
   color: var(--color-text);
-  margin: 0 0 var(--space-xs);
+  font-weight: var(--font-semibold);
 }
 
-.product-head__brief {
-  font-size: var(--text-base);
-  color: var(--color-text);
-  margin: 0;
+.pdp-section {
+  padding: 28px 0 56px;
 }
 
 .product-top {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-2xl);
+  grid-template-columns: 460px 1fr;
+  gap: 36px;
   align-items: start;
-  margin-bottom: var(--space-2xl);
+  margin-bottom: 40px;
 }
 
 .product-gallery__main {
-  background: #FFFFFF;
-  border-radius: var(--radius-lg);
-  padding: var(--space-lg);
-  aspect-ratio: 4/3;
+  position: relative;
+  background: var(--color-bg-subtle);
+  border: 1px solid var(--color-border-light);
+  border-radius: var(--radius-md);
+  height: 360px;
+  padding: 20px;
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
+  cursor: zoom-in;
 }
 
 .product-gallery__main img {
@@ -143,36 +210,50 @@ eleventyComputed:
   object-fit: contain;
 }
 
+.gallery-zoom-hint {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  font-size: 12px;
+  color: var(--color-text-secondary);
+  background: rgba(255,255,255,0.92);
+  border: 1px solid var(--color-border-light);
+  padding: 3px 9px;
+  border-radius: 4px;
+  pointer-events: none;
+}
+
 .gallery-placeholder {
   font-size: 3rem;
-  color: var(--color-text);
+  color: var(--color-text-tertiary);
   user-select: none;
 }
 
 .product-gallery__thumbs {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: var(--space-xs);
-  margin-top: var(--space-sm);
+  gap: 10px;
+  margin-top: 10px;
 }
 
 .product-gallery__thumb {
   border: 1px solid var(--color-border-light);
   border-radius: var(--radius-sm);
-  padding: 2px;
+  padding: 6px;
   background: #FFFFFF;
   cursor: pointer;
-  aspect-ratio: 4/3;
+  height: 76px;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: border-color 0.15s;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
   overflow: hidden;
 }
 
 .product-gallery__thumb:hover,
 .product-gallery__thumb.active {
   border-color: var(--color-primary);
+  box-shadow: 0 0 0 1px var(--color-primary);
 }
 
 .product-gallery__thumb img {
@@ -181,30 +262,95 @@ eleventyComputed:
   object-fit: contain;
 }
 
+.pdp-tag {
+  display: inline-flex;
+  align-items: center;
+  font-size: 12px;
+  font-weight: var(--font-semibold);
+  color: var(--color-primary);
+  background: var(--color-tag-bg);
+  padding: 4px 10px;
+  border-radius: 4px;
+  margin-bottom: 10px;
+}
+
+.product-head__name {
+  font-size: 32px;
+  font-weight: var(--font-bold);
+  color: var(--color-text);
+  margin: 0 0 6px;
+  line-height: 1.2;
+}
+
+.product-head__brief {
+  font-size: 15px;
+  color: var(--color-text-secondary);
+  margin: 0 0 18px;
+}
+
+.pdp-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.pdp-kpi-card {
+  background: var(--color-bg-subtle);
+  border: 1px solid var(--color-border-light);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+}
+
+.pdp-kpi-card__k {
+  font-size: 12px;
+  color: var(--color-text-tertiary);
+  margin-bottom: 2px;
+}
+
+.pdp-kpi-card__v {
+  font-size: 13px;
+  font-weight: var(--font-semibold);
+  color: var(--color-text);
+  line-height: 1.45;
+  word-break: break-word;
+}
+
+.product-highlights {
+  margin-bottom: 20px;
+  padding: 14px 16px;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border-light);
+  border-radius: var(--radius-sm);
+}
+
 .product-highlights ul,
 .product-highlights ol {
   list-style: none;
   padding: 0;
   margin: 0;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px 18px;
 }
 
 .product-highlights li {
-  padding: var(--space-xs) 0;
-  padding-left: var(--space-md);
+  padding: 2px 0 2px 14px;
   position: relative;
-  font-size: var(--text-sm);
-  line-height: 1.6;
-  color: var(--color-text);
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--color-text-secondary);
 }
 
 .product-highlights li::before {
-  content: '◆';
+  content: '';
   position: absolute;
   left: 0;
-  top: var(--space-xs);
-  font-size: 0.45em;
-  color: var(--color-primary);
-  line-height: 1.6;
+  top: 9px;
+  width: 6px;
+  height: 6px;
+  border-radius: 1px;
+  background: var(--color-primary);
 }
 
 .product-highlights p {
@@ -214,18 +360,64 @@ eleventyComputed:
   color: inherit;
 }
 
+.pdp-cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.pdp-cta__note {
+  font-size: 12px;
+  color: var(--color-text-tertiary);
+  margin-top: 10px;
+}
+
+/* 详细规格表 */
 .product-specs {
-  margin-bottom: var(--space-xl);
+  margin-bottom: 40px;
+}
+
+.product-specs__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid var(--color-border-light);
 }
 
 .product-specs__title {
-  font-size: var(--text-base);
-  font-weight: var(--font-semibold);
+  font-size: 18px;
+  font-weight: var(--font-bold);
   color: var(--color-text);
-  margin-bottom: var(--space-md);
-  padding-bottom: var(--space-xs);
-  border-bottom: 2px solid var(--color-primary);
-  display: inline-block;
+  position: relative;
+}
+
+.product-specs__title::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -12px;
+  width: 100%;
+  height: 2px;
+  background: var(--color-primary);
+}
+
+.spec-tool-btn {
+  padding: 5px 12px;
+  font-size: 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  background: var(--color-bg);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.spec-tool-btn:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
 }
 
 .spec-wrapper {
@@ -233,23 +425,43 @@ eleventyComputed:
   -webkit-overflow-scrolling: touch;
   border: 1px solid var(--color-border-light);
   border-radius: var(--radius-md);
+  background: #FFFFFF;
 }
 
 .spec-wrapper table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 13px;
+  font-size: 13.5px;
   line-height: 1.6;
   color: var(--color-text);
 }
 
-.spec-wrapper td {
-  padding: 8px 12px;
+.spec-wrapper td,
+.spec-wrapper th {
+  padding: 10px 16px;
   border-right: 1px solid var(--color-border-light);
   border-bottom: 1px solid var(--color-border-light);
   vertical-align: middle;
-  text-align: center;
+  text-align: left;
   color: var(--color-text);
+}
+
+.spec-wrapper tr:nth-child(even) {
+  background: #FCFCFD;
+}
+
+.spec-wrapper td:first-child {
+  background: #F6F7F8;
+  font-weight: var(--font-semibold);
+  color: var(--color-text);
+  width: 140px;
+}
+
+.spec-wrapper td.spec-empty {
+  background: #F6F7F8;
+  border-top-color: transparent;
+  padding-top: 0;
+  padding-bottom: 0;
 }
 
 .spec-wrapper td:last-child {
@@ -260,55 +472,172 @@ eleventyComputed:
   border-bottom: none;
 }
 
-.spec-fallback {
-  width: 100%;
-  max-width: 500px;
-  border-collapse: collapse;
-  font-size: var(--text-sm);
+/* 同系列产品推荐 */
+.product-related {
+  margin-bottom: 36px;
+}
+
+.product-related__title {
+  font-size: 18px;
+  font-weight: var(--font-bold);
+  margin-bottom: 16px;
   color: var(--color-text);
 }
 
-.spec-fallback tr {
-  border-bottom: 1px solid var(--color-border-light);
+.product-related__grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
 }
 
-.spec-fallback td {
-  padding: var(--space-sm) var(--space-md);
-  text-align: left;
+.rel-card {
+  border: 1px solid var(--color-border-light);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+  padding: 14px;
+  text-decoration: none;
+  color: inherit;
+  transition: all var(--transition-fast);
+}
+
+.rel-card:hover {
+  border-color: var(--color-primary);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+
+.rel-card__img {
+  height: 116px;
+  background: var(--color-bg-subtle);
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+  margin-bottom: 10px;
+}
+
+.rel-card__img img {
+  max-height: 100%;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+.rel-card__name {
+  font-size: 15px;
+  font-weight: var(--font-bold);
   color: var(--color-text);
+  margin-bottom: 4px;
 }
 
-.spec-fallback td:first-child {
-  width: 80px;
-  font-weight: var(--font-semibold);
-  white-space: nowrap;
+.rel-card__desc {
+  font-size: 12.5px;
+  color: var(--color-text-secondary);
+  line-height: 1.45;
 }
 
 .product-actions {
   display: flex;
   justify-content: center;
-  gap: var(--space-md);
+  gap: 12px;
   flex-wrap: wrap;
-  padding-top: var(--space-lg);
+  padding-top: 24px;
   border-top: 1px solid var(--color-border-light);
 }
 
-@media (max-width: 768px) {
+/* 放大灯箱 */
+.pdp-lightbox {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(28, 31, 35, 0.84);
+  z-index: 300;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  cursor: zoom-out;
+}
+
+.pdp-lightbox.open {
+  display: flex;
+}
+
+.pdp-lightbox img {
+  max-width: 90vw;
+  max-height: 85vh;
+  background: #FFFFFF;
+  padding: 20px;
+  border-radius: var(--radius-md);
+}
+
+@media (max-width: 1024px) {
   .product-top {
     grid-template-columns: 1fr;
-    gap: var(--space-lg);
+    gap: 24px;
   }
-  .product-head__name { font-size: var(--text-2xl); }
-  .spec-wrapper table { font-size: 11px; }
-  .spec-wrapper td { padding: 4px 6px; }
-  .spec-fallback td { padding: var(--space-sm); }
+  .product-related__grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .pdp-section { padding: 18px 0 40px; }
+  .product-gallery__main { height: 260px; }
+  .product-gallery__thumb { height: 60px; }
+  .product-head__name { font-size: 24px; }
+  .pdp-kpi-grid { grid-template-columns: 1fr; }
+  .product-highlights ul,
+  .product-highlights ol { grid-template-columns: 1fr; }
+  .spec-wrapper table { font-size: 12px; }
+  .spec-wrapper td { padding: 7px 10px; }
+  .spec-wrapper td:first-child { width: auto; }
+  .product-related__grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+}
+
+@media print {
+  .lang-bar, .header, .footer, .breadcrumb, .pdp-cta, .pdp-cta__note, .spec-tool-btn, .product-related, .product-actions, .gallery-zoom-hint {
+    display: none !important;
+  }
 }
 </style>
 
 <script>
 function switchImage(btn, idx) {
-  btn.parentElement.querySelectorAll('.product-gallery__thumb').forEach(b => b.classList.remove('active'));
+  btn.parentElement.querySelectorAll('.product-gallery__thumb').forEach(function(b) { b.classList.remove('active'); });
   btn.classList.add('active');
-  document.getElementById('mainImg').src = '{{ imgBase }}-0' + idx + '.webp';
+  var main = document.getElementById('mainImg');
+  if (main) main.src = '{{ imgBase }}-0' + idx + '.webp';
 }
+
+function openLightbox() {
+  var main = document.getElementById('mainImg');
+  var box = document.getElementById('pdpLightbox');
+  var img = document.getElementById('lightboxImg');
+  if (main && box && img) {
+    img.src = main.src;
+    box.classList.add('open');
+  }
+}
+
+function closeLightbox() {
+  var box = document.getElementById('pdpLightbox');
+  if (box) box.classList.remove('open');
+}
+
+function copyModel(btn, modelName) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(modelName);
+  }
+  var orig = btn.textContent;
+  btn.textContent = '{% if langCode == "en" %}Copied{% else %}已复制 {% endif %}' + modelName;
+  setTimeout(function() { btn.textContent = orig; }, 1800);
+}
+
+// 顶栏「获取方案与报价」按钮在产品页自动携带当前型号
+document.addEventListener('DOMContentLoaded', function() {
+  var headerCta = document.getElementById('headerCta');
+  if (headerCta) {
+    headerCta.href = '{{ site.basePath }}/{{ p.langPrefix }}about/?model={{ p.name | urlencode }}#contact';
+  }
+});
 </script>

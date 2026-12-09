@@ -110,6 +110,7 @@ eleventyComputed:
         </p>
         <p style="margin-top:var(--space-md)">{{ t.trademarkText2 }}</p>
         <p style="margin-top:var(--space-md)">{{ t.trademarkText3 }}</p>
+        </div>
       </div>
     </div>
 
@@ -133,15 +134,18 @@ eleventyComputed:
     <!-- 联系我们 -->
     <div class="about-section" id="contact" style="scroll-margin-top:calc(var(--nav-height) + var(--space-lg))">
       <h3>{{ t.contact }}</h3>
+      <div id="inquiryModelBanner" class="inquiry-model-banner" style="display:none">
+        <span>正在咨询产品型号：<strong id="inquiryModelName"></strong> — 请直接致电以下销售专线或发送邮件说明需求</span>
+      </div>
       <div class="contact-box">
         <div class="contact-box__info">
           <p style="font-size:var(--text-lg);font-weight:var(--font-semibold);margin-bottom:var(--space-md)">{{ site.name }}</p>
           <p>📍 {{ site.contact.address }}</p>
-          {% if site.contact.phone %}<p style="margin-top:var(--space-md)">📞 {{ t.phoneLabel }}：<strong>{{ site.contact.phone }}</strong></p>{% endif %}
-          <p style="padding-left:var(--space-lg)">📞 总线：<strong>{{ site.contact.phoneBus }}</strong></p>
+          {% if site.contact.phone %}<p style="margin-top:var(--space-md)">📞 {{ t.phoneLabel }}：<a href="tel:{{ site.contact.phone }}"><strong>{{ site.contact.phone }}</strong></a></p>{% endif %}
+          <p style="padding-left:var(--space-lg)">📞 总线：<a href="tel:{{ site.contact.phoneBus }}"><strong>{{ site.contact.phoneBus }}</strong></a></p>
           {% for s in site.contact.sales %}
           <p style="padding-left:var(--space-lg)">
-            {% if langCode == 'zh' %}{{ s.title }}{% elif loop.index == 1 %}{{ t.sales1 }}{% elif loop.index == 2 %}{{ t.sales2 }}{% else %}{{ t.sales3 }}{% endif %}：<strong>{{ s.phone }}</strong> {{ s.name }}
+            {% if langCode == 'zh' %}{{ s.title }}{% elif loop.index == 1 %}{{ t.sales1 }}{% elif loop.index == 2 %}{{ t.sales2 }}{% else %}{{ t.sales3 }}{% endif %}：<a href="tel:{{ s.phone }}"><strong>{{ s.phone }}</strong></a> {{ s.name }}
           </p>
           {% endfor %}
           <p style="margin-top:var(--space-md)">📧 {{ t.emailBiz }}：<a href="mailto:{{ site.contact.email }}">{{ site.contact.email }}</a></p>
@@ -238,6 +242,20 @@ eleventyComputed:
   padding: var(--space-2xl);
   border: 1px solid var(--color-border-light);
   border-radius: var(--radius-md);
+  background: var(--color-bg);
+}
+
+.inquiry-model-banner {
+  margin-top: var(--space-md);
+  padding: 12px 16px;
+  border-radius: var(--radius-sm);
+  background: var(--color-tag-bg);
+  border: 1px solid var(--color-primary);
+  color: var(--color-text);
+  font-size: var(--text-sm);
+}
+.inquiry-model-banner strong {
+  color: var(--color-primary);
 }
 
 .contact-box__info {
@@ -317,13 +335,25 @@ eleventyComputed:
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-  var qr = new QRCode(document.getElementById('qrcode'), {
-    text: 'https://www.easy-base.com.cn{{ site.basePath }}/about/#contact',
-    width: 180,
-    height: 180,
-    colorDark: '#1a1a1a',
-    colorLight: '#ffffff',
-    correctLevel: QRCode.CorrectLevel.M
-  });
+  var params = new URLSearchParams(window.location.search);
+  var model = params.get('model');
+  if (model) {
+    var banner = document.getElementById('inquiryModelBanner');
+    var nameEl = document.getElementById('inquiryModelName');
+    if (banner && nameEl) {
+      nameEl.textContent = model;
+      banner.style.display = 'block';
+    }
+  }
+  if (typeof QRCode !== 'undefined') {
+    new QRCode(document.getElementById('qrcode'), {
+      text: 'https://www.easy-base.com.cn{{ site.basePath }}/about/#contact',
+      width: 180,
+      height: 180,
+      colorDark: '#1a1a1a',
+      colorLight: '#ffffff',
+      correctLevel: QRCode.CorrectLevel.M
+    });
+  }
 });
 </script>
